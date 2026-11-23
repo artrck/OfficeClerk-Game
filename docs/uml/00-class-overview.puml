@@ -1,0 +1,85 @@
+@startuml 00-class-overview
+title OfficeClerk — обзорная диаграмма всех типов проекта
+
+skinparam classAttributeIconSize 0
+skinparam packageStyle rectangle
+skinparam nodesep 45
+skinparam ranksep 55
+skinparam defaultFontSize 13
+hide empty members
+
+package "OfficeClerk (namespace)" {
+  enum Stat {
+    Menu
+    Settings
+    GameAudio
+    VideoScreensaver
+    LevelSelection
+    InfoBoard
+    SecondLevel
+    FirstLevel
+    GameOver
+  }
+
+  class Game1 {
+    - graphics : GraphicsDeviceManager
+    - spriteBatch : SpriteBatch
+    - Stat : Stat
+    - previousMouseState : MouseState
+    + {static} flag : bool
+    + Game1()
+    # Initialize() : void
+    # LoadContent() : void
+    # Update(gameTime : GameTime) : void
+    # Draw(gameTime : GameTime) : void
+  }
+}
+
+package "Экранные подсистемы" {
+  class Menu <<static>>
+  class Settings <<static>>
+  class LevelSelection <<static>>
+  class InfoBoard <<static>>
+  class GameOver <<static>>
+  class VideoScreensaver <<static>>
+  class GameAudio <<static>>
+}
+
+package "Игровые уровни" {
+  class FirstLevel <<static>>
+  class SecondLevel <<static>>
+  class Paper
+  class Boss
+  class "SecondLevel.PixelColor" as PixelColor <<struct>>
+}
+
+package "Вспомогательные средства" {
+  class AuxiliaryMethods <<static>>
+  class Program <<entry point>>
+}
+
+Program ..> Game1 : создаёт и запускает
+Game1 *--> "1" Stat : текущее состояние
+Game1 ..> Menu : отрисовка
+Game1 ..> Settings : обновление
+Game1 ..> LevelSelection : выбор уровня
+Game1 ..> InfoBoard : справка
+Game1 ..> GameOver : конец игры
+Game1 ..> VideoScreensaver : интро
+Game1 ..> FirstLevel : игра
+Game1 ..> SecondLevel : игра
+
+FirstLevel o-- "0..*" Paper : papers
+SecondLevel o-- "0..*" Paper : papers
+SecondLevel o-- "0..*" Boss : xBoss
+SecondLevel *-- "1" PixelColor : nested
+
+AuxiliaryMethods ..> SecondLevel : drag / fling
+AuxiliaryMethods ..> Paper
+Menu ..> AuxiliaryMethods : hover
+Settings ..> AuxiliaryMethods : hover
+LevelSelection ..> AuxiliaryMethods : hover
+InfoBoard ..> AuxiliaryMethods : hover
+GameOver ..> AuxiliaryMethods : hover
+
+@enduml

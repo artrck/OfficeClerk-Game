@@ -1,0 +1,254 @@
+@startuml 01-full-class-model
+title OfficeClerk — полная модель классов (все поля и методы)
+
+skinparam classAttributeIconSize 0
+skinparam packageStyle rectangle
+skinparam nodesep 35
+skinparam ranksep 45
+skinparam defaultFontSize 11
+skinparam wrapWidth 260
+skinparam classFontStyle bold
+hide empty members
+
+package "OfficeClerk (namespace)" {
+  enum Stat {
+    Menu
+    Settings
+    GameAudio
+    VideoScreensaver
+    LevelSelection
+    InfoBoard
+    SecondLevel
+    FirstLevel
+    GameOver
+  }
+
+  class Game1 {
+    - graphics : GraphicsDeviceManager
+    - spriteBatch : SpriteBatch
+    - Stat : Stat
+    - {static} clickSound : SoundEffect
+    - {static} cursorTexture : Texture2D
+    - {static} bigCursorTexture : Texture2D
+    - previousMouseState : MouseState
+    + {static} flag : bool
+    + Game1()
+    # Initialize() : void
+    # LoadContent() : void
+    # Update(gameTime : GameTime) : void
+    - HandleMouseCursorState(gameTime : GameTime) : MouseState
+    - CheckLevelChange(mouseState : MouseState, rectangle : Rectangle, status : Stat) : void
+    # Draw(gameTime : GameTime) : void
+  }
+}
+
+package "Точка входа" {
+  class Program <<entry point>> {
+    + {static} Main(args : string[]) : void
+  }
+}
+
+package "Игровые уровни" {
+  class Paper {
+    + Position : Vector2
+    + Velocity : Vector2
+    + Rotation : float
+    + Texture : Texture2D
+    + ThrowFlag : bool
+    + Paper(throwFlag : bool, position : Vector2, rotation : float, texture : Texture2D, velocity : Vector2)
+  }
+
+  class Boss {
+    + Position : Vector2
+    + Rotation : float
+    + Texture : Texture2D
+    + IsPaperDropped : bool
+    + Boss(position : Vector2, rotation : float, texture : Texture2D)
+  }
+
+  class FirstLevel <<static>> {
+    - {static} levelTexture1 : Texture2D
+    - {static} levelTexture2 : Texture2D
+    - {static} levelTexture3 : Texture2D
+    - {static} dustBinTexture : Texture2D
+    - {static} dustBinUpperTexture : Texture2D
+    - {static} dustBinPosition : Vector2
+    - {static} dustBinSound : SoundEffect
+    - {static} paperTexture : Texture2D
+    + {static} papers : List<Paper>
+    - {static} scoreFont : SpriteFont
+    + {static} score : int
+    - {static} bestScore : int
+    + {static} healthCount : int = 3
+    - {static} addTimer : float
+    + {static} LoadContent(content : ContentManager) : void
+    + {static} Reset() : void
+    + {static} Update(gameTime : GameTime) : void
+    - {static} CheckPaperBounds(paper : Paper) : void
+    - {static} HandlePaperBoundaryCollision(paper : Paper) : void
+    + {static} Draw(spriteBatch : SpriteBatch) : void
+  }
+
+  class SecondLevel <<static>> {
+    - {static} levelTexture1 : Texture2D
+    - {static} levelTexture2 : Texture2D
+    - {static} levelTexture3 : Texture2D
+    - {static} paperTexture : Texture2D
+    + {static} papers : List<(Stopwatch, Paper)>
+    + {static} trajectoryPoints : List<Vector2>
+    - {static} wallSound : SoundEffect
+    - {static} wallTextures : Texture2D[4]
+    - {static} highlightTimes : float[4]
+    - {static} wallBounds : Rectangle[4]
+    - {static} boss : Texture2D
+    - {static} bossSound : SoundEffect
+    - {static} circleBoss : Texture2D
+    + {static} xBoss : List<(Boss, Stopwatch)>
+    - {static} scoreFont : SpriteFont
+    - {static} bestStore : int
+    + {static} score : int
+    + {static} isMouseDragging : bool
+    + {static} mouseStartPosition : Vector2
+    - {static} addTimer : float
+    + {static} healthСount : int = 3
+    + {static} LoadContent(content : ContentManager) : void
+    + {static} Reset() : void
+    + {static} Update(gameTime : GameTime) : void
+    - {static} CreatingRemovingCollection(gameTime : GameTime, papersToRemove : List<(Stopwatch, Paper)>) : void
+    - {static} UpdateScore(paperBounds : Rectangle, paper : (Stopwatch, Paper), papersToRemove : List<(Stopwatch, Paper)>) : void
+    - {static} CheckWallPosition(paper : (Stopwatch, Paper), paperCenterX : float, paperCenterY : float) : void
+    - {static} BounceOffTheWall(gameTime : GameTime, paperBounds : Rectangle) : void
+    - {static} CreateBoss(gameTime : GameTime) : void
+    + {static} Draw(spriteBatch : SpriteBatch) : void
+    - {static} CheckMouse(spriteBatch : SpriteBatch) : void
+    - {static} CheckColor(boss : (Boss, Stopwatch)) : void
+  }
+
+  class "SecondLevel.PixelColor" as PixelColor <<struct>> {
+    + R : byte
+    + G : byte
+    + B : byte
+    + A : byte
+    + PixelColor(color : Color)
+  }
+}
+
+package "Экранные подсистемы" {
+  class Menu <<static>> {
+    - {static} menu : Texture2D
+    - {static} settingsButton : Texture2D
+    - {static} exitButton : Texture2D
+    - {static} play : Texture2D
+    + {static} LoadContent(content : ContentManager) : void
+    + {static} Draw(spriteBatch : SpriteBatch) : void
+  }
+
+  class Settings <<static>> {
+    - {static} closeSettings : Texture2D
+    - {static} turnUp : Texture2D
+    - {static} turnDown : Texture2D
+    - {static} soundOff : Texture2D
+    - {static} sound20per : Texture2D
+    - {static} sound40per : Texture2D
+    - {static} sound60per : Texture2D
+    - {static} sound80per : Texture2D
+    - {static} sound100per : Texture2D
+    - {static} clickSound : SoundEffect
+    + {static} soundValue : int = 20
+    - {static} elapsedTime : float
+    + {static} LoadContent(content : ContentManager) : void
+    + {static} Update(gameTime : GameTime, mouseState : MouseState) : void
+    + {static} Draw(spriteBatch : SpriteBatch) : void
+  }
+
+  class LevelSelection <<static>> {
+    - {static} levelSelection : Texture2D
+    - {static} levelSelectionBack : Texture2D
+    - {static} firstLevel : Texture2D
+    - {static} secondLevel : Texture2D
+    - {static} info : Texture2D
+    + {static} LoadContent(content : ContentManager) : void
+    + {static} Draw(spriteBatch : SpriteBatch) : void
+  }
+
+  class InfoBoard <<static>> {
+    - {static} closeSettings : Texture2D
+    - {static} gameplay : Texture2D
+    + {static} LoadContent(content : ContentManager) : void
+    + {static} Draw(spriteBatch : SpriteBatch) : void
+  }
+
+  class GameOver <<static>> {
+    - {static} gameOver : Texture2D
+    - {static} gameOverRestart : Texture2D
+    + {static} alpha : float = 0
+    + {static} LoadContent(content : ContentManager) : void
+    + {static} Draw(spriteBatch : SpriteBatch) : void
+  }
+
+  class VideoScreensaver <<static>> {
+    - {static} videoSupported : bool = false
+    - {static} videoPlayer : VideoPlayer
+    - {static} currentVideo : Video
+    + {static} hasPlayed : int = 0
+    + {static} LoadContent(content : ContentManager) : void
+    + {static} Update() : void
+    + {static} Draw(spriteBatch : SpriteBatch) : void
+    + {static} GetTexture() : Texture2D
+    + {static} IsPlaying() : bool
+  }
+
+  class GameAudio <<static>> {
+    - {static} backgroundMusic : SoundEffect
+    - {static} backgroundMusicInstance : SoundEffectInstance
+    - {static} isPlayingBackgroundMusic : bool = false
+    - {static} backgroundMusicVolume : float = 0.6
+    + {static} LoadContent(content : ContentManager) : void
+    + {static} Update(gameTime : GameTime) : void
+    + {static} PlayBackgroundMusic() : void
+    + {static} PauseBackgroundMusic() : void
+    + {static} SetBackgroundMusicVolume(volume : float) : void
+    + {static} GetBackgroundMusicVolume() : float
+  }
+}
+
+package "Вспомогательные средства" {
+  class AuxiliaryMethods <<static>> {
+    + {static} DrawTextureWithHover(spriteBatch : SpriteBatch, texture : Texture2D, position : Vector2, mouseState : MouseState, a : int, b : int) : void
+    + {static} OnMouseDown(position : Vector2) : void
+    + {static} OnMouseUp() : void
+    + {static} OnMouseMove() : void
+    - {static} CalculatePaperTrajectory(startPosition : Vector2) : void
+  }
+}
+
+Program ..> Game1 : создаёт
+Game1 --|> "Microsoft.Xna.Framework.Game" : наследует
+Game1 *--> "1" Stat : state
+Game1 ..> Menu
+Game1 ..> Settings
+Game1 ..> LevelSelection
+Game1 ..> InfoBoard
+Game1 ..> GameOver
+Game1 ..> VideoScreensaver
+Game1 ..> FirstLevel
+Game1 ..> SecondLevel
+
+FirstLevel o-- "0..*" Paper : papers
+SecondLevel o-- "0..*" Paper : papers
+SecondLevel o-- "0..*" Boss : xBoss
+SecondLevel *-- "1" PixelColor : nested
+
+AuxiliaryMethods ..> SecondLevel : читает/меняет papers
+AuxiliaryMethods ..> Paper
+Menu ..> AuxiliaryMethods
+Settings ..> AuxiliaryMethods
+LevelSelection ..> AuxiliaryMethods
+InfoBoard ..> AuxiliaryMethods
+GameOver ..> AuxiliaryMethods
+GameAudio ..> "Microsoft.Xna.Framework.Audio.SoundEffect" : фоновая музыка
+GameAudio ..> "Microsoft.Xna.Framework.Audio.SoundEffectInstance"
+VideoScreensaver ..> "Microsoft.Xna.Framework.Media.Video"
+VideoScreensaver ..> "Microsoft.Xna.Framework.Media.VideoPlayer"
+
+@enduml

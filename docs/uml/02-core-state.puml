@@ -1,0 +1,69 @@
+@startuml 02-core-state
+title OfficeClerk — ядро приложения и машина состояний
+
+skinparam classAttributeIconSize 0
+skinparam packageStyle rectangle
+skinparam nodesep 50
+skinparam ranksep 60
+hide empty members
+
+class Program <<entry point>> {
+  + {static} Main(args : string[]) : void
+}
+
+class Game1 {
+  - graphics : GraphicsDeviceManager
+  - spriteBatch : SpriteBatch
+  - Stat : Stat
+  - {static} clickSound : SoundEffect
+  - {static} cursorTexture : Texture2D
+  - {static} bigCursorTexture : Texture2D
+  - previousMouseState : MouseState
+  + {static} flag : bool
+  + Game1()
+  # Initialize() : void
+  # LoadContent() : void
+  # Update(gameTime : GameTime) : void
+  - HandleMouseCursorState(gameTime : GameTime) : MouseState
+  - CheckLevelChange(mouseState : MouseState, rectangle : Rectangle, status : Stat) : void
+  # Draw(gameTime : GameTime) : void
+}
+
+enum Stat {
+  Menu
+  Settings
+  GameAudio
+  VideoScreensaver
+  LevelSelection
+  InfoBoard
+  SecondLevel
+  FirstLevel
+  GameOver
+}
+
+class Menu <<static>>
+class Settings <<static>>
+class LevelSelection <<static>>
+class InfoBoard <<static>>
+class GameOver <<static>>
+class VideoScreensaver <<static>>
+class FirstLevel <<static>>
+class SecondLevel <<static>>
+
+class "Microsoft.Xna.Framework.Game" as XnaGame <<external>>
+class "Microsoft.Xna.Framework.GameTime" as GameTime <<external>>
+
+Program ..> Game1 : "new Game1().Run()"
+Game1 --|> XnaGame
+Game1 *--> "1" Stat : - Stat
+Game1 ..> Menu : Draw
+Game1 ..> Settings : Update / Draw
+Game1 ..> LevelSelection : CheckLevelChange
+Game1 ..> InfoBoard : CheckLevelChange
+Game1 ..> GameOver : flag ? FirstLevel : SecondLevel
+Game1 ..> VideoScreensaver : intro
+Game1 ..> FirstLevel : Update / Draw
+Game1 ..> SecondLevel : Update / Draw
+Game1 ..> GameTime
+
+@enduml

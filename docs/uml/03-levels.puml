@@ -1,0 +1,104 @@
+@startuml 03-levels
+title OfficeClerk — игровые уровни и сущности
+
+skinparam classAttributeIconSize 0
+skinparam packageStyle rectangle
+skinparam nodesep 45
+skinparam ranksep 55
+hide empty members
+
+package "Общие сущности" {
+  class Paper {
+    + Position : Vector2
+    + Velocity : Vector2
+    + Rotation : float
+    + Texture : Texture2D
+    + ThrowFlag : bool
+    + Paper(throwFlag : bool, position : Vector2, rotation : float, texture : Texture2D, velocity : Vector2)
+  }
+
+  class Boss {
+    + Position : Vector2
+    + Rotation : float
+    + Texture : Texture2D
+    + IsPaperDropped : bool
+    + Boss(position : Vector2, rotation : float, texture : Texture2D)
+  }
+
+  class "SecondLevel.PixelColor" as PixelColor <<struct>> {
+    + R : byte
+    + G : byte
+    + B : byte
+    + A : byte
+    + PixelColor(color : Color)
+  }
+}
+
+package "Первый уровень" {
+  class FirstLevel <<static>> {
+    - {static} levelTexture1 : Texture2D
+    - {static} levelTexture2 : Texture2D
+    - {static} levelTexture3 : Texture2D
+    - {static} dustBinTexture : Texture2D
+    - {static} dustBinUpperTexture : Texture2D
+    - {static} dustBinPosition : Vector2
+    - {static} dustBinSound : SoundEffect
+    - {static} paperTexture : Texture2D
+    + {static} papers : List<Paper>
+    - {static} scoreFont : SpriteFont
+    + {static} score : int
+    - {static} bestScore : int
+    + {static} healthCount : int = 3
+    - {static} addTimer : float
+    + {static} LoadContent(content : ContentManager) : void
+    + {static} Reset() : void
+    + {static} Update(gameTime : GameTime) : void
+    - {static} CheckPaperBounds(paper : Paper) : void
+    - {static} HandlePaperBoundaryCollision(paper : Paper) : void
+    + {static} Draw(spriteBatch : SpriteBatch) : void
+  }
+}
+
+package "Второй уровень" {
+  class SecondLevel <<static>> {
+    - {static} levelTexture1 : Texture2D
+    - {static} levelTexture2 : Texture2D
+    - {static} levelTexture3 : Texture2D
+    - {static} paperTexture : Texture2D
+    + {static} papers : List<(Stopwatch, Paper)>
+    + {static} trajectoryPoints : List<Vector2>
+    - {static} wallSound : SoundEffect
+    - {static} wallTextures : Texture2D[4]
+    - {static} highlightTimes : float[4]
+    - {static} wallBounds : Rectangle[4]
+    - {static} boss : Texture2D
+    - {static} bossSound : SoundEffect
+    - {static} circleBoss : Texture2D
+    + {static} xBoss : List<(Boss, Stopwatch)>
+    - {static} scoreFont : SpriteFont
+    - {static} bestStore : int
+    + {static} score : int
+    + {static} isMouseDragging : bool
+    + {static} mouseStartPosition : Vector2
+    - {static} addTimer : float
+    + {static} healthСount : int = 3
+    + {static} LoadContent(content : ContentManager) : void
+    + {static} Reset() : void
+    + {static} Update(gameTime : GameTime) : void
+    - {static} CreatingRemovingCollection(gameTime : GameTime, papersToRemove : List<(Stopwatch, Paper)>) : void
+    - {static} UpdateScore(paperBounds : Rectangle, paper : (Stopwatch, Paper), papersToRemove : List<(Stopwatch, Paper)>) : void
+    - {static} CheckWallPosition(paper : (Stopwatch, Paper), paperCenterX : float, paperCenterY : float) : void
+    - {static} BounceOffTheWall(gameTime : GameTime, paperBounds : Rectangle) : void
+    - {static} CreateBoss(gameTime : GameTime) : void
+    + {static} Draw(spriteBatch : SpriteBatch) : void
+    - {static} CheckMouse(spriteBatch : SpriteBatch) : void
+    - {static} CheckColor(boss : (Boss, Stopwatch)) : void
+  }
+}
+
+FirstLevel o-- "0..*" Paper : papers
+SecondLevel o-- "0..*" Paper : papers
+SecondLevel o-- "0..*" Boss : xBoss
+SecondLevel *-- "1" PixelColor : nested
+
+@enduml
