@@ -73,11 +73,6 @@
 /processorParam:Quality=Best
 /build:ClickSound.ogg;ClickSound
 
-#begin Clipchamp.mp4
-/importer:H264Importer
-/processor:VideoProcessor
-/build:Clipchamp.mp4;Clipchamp
-
 #begin CloseSettings.png
 /importer:TextureImporter
 /processor:TextureProcessor
